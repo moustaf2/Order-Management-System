@@ -49,7 +49,7 @@ export default function App() {
       <p className="intro">Local connection check</p>
       <ul aria-live="polite">
         <StatusRow
-          name="Frontend"
+          name="User interface"
           tech="React"
           status={{ ok: true }}
           detail="This page is running."
