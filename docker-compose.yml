@@ -39,6 +39,7 @@ services:
     develop:
       watch:
         - { action: sync, path: ./backend, target: /app/backend, ignore: [node_modules/] }
+        - { action: sync+restart, path: ./database, target: /app/database }
         - { action: rebuild, path: package-lock.json }
 
   frontend:

@@ -1,11 +1,11 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import { adminPassword, adminUsername, isProduction } from './config.js';
+import { createLimiter, readCookie } from './http.js';
 
 const COOKIE = 'admin_session';
 const SESSION_MS = 12 * 60 * 60 * 1000;
-const MAX_FAILURES = 10;
-const FAILURE_WINDOW_MS = 15 * 60 * 1000;
+const failures = createLimiter(10, 15 * 60 * 1000);
 
 const hash = (text) => createHash('sha256').update(text).digest();
 const sameText = (a, b) => timingSafeEqual(hash(a), hash(b));
@@ -18,32 +18,13 @@ const sign = (expires) =>
 
 function isSignedIn(req) {
   if (!adminPassword) return false;
-  const cookie = (req.headers.cookie ?? '')
-    .split('; ')
-    .find((part) => part.startsWith(`${COOKIE}=`));
-  const [expires = '', signature = ''] =
-    cookie?.slice(COOKIE.length + 1).split('.') ?? [];
+  const [expires = '', signature = ''] = readCookie(req, COOKIE)?.split('.') ?? [];
   return sameText(signature, sign(expires)) && Number(expires) > Date.now();
 }
 
-// Failed logins per visitor address, to stop password guessing.
-const failures = new Map();
-
-function recentFailures(ip) {
-  const now = Date.now();
-  for (const [key, entry] of failures) {
-    if (entry.until <= now) failures.delete(key);
-  }
-  return failures.get(ip)?.count ?? 0;
-}
-
-function addFailure(ip) {
-  const entry = failures.get(ip) ?? {
-    count: 0,
-    until: Date.now() + FAILURE_WINDOW_MS,
-  };
-  entry.count += 1;
-  failures.set(ip, entry);
+export function requireAdmin(req, res, next) {
+  if (isSignedIn(req)) return next();
+  res.status(401).json({ error: 'Log in again to continue.' });
 }
 
 const cookieOptions = {
@@ -72,7 +53,7 @@ adminAuth.post('/login', express.json({ limit: '2kb' }), (req, res) => {
         : 'ADMIN_PASSWORD is empty. Set it in backend/.env (or .env with Docker), then restart.',
     });
   }
-  if (recentFailures(req.ip) >= MAX_FAILURES) {
+  if (failures.isBlocked(req.ip)) {
     return res
       .status(429)
       .json({ error: 'Too many failed attempts. Try again in 15 minutes.' });
@@ -85,11 +66,11 @@ adminAuth.post('/login', express.json({ limit: '2kb' }), (req, res) => {
     sameText(username.trim(), adminUsername) &&
     sameText(password, adminPassword);
   if (!correct) {
-    addFailure(req.ip);
+    failures.add(req.ip);
     return res.status(401).json({ error: 'Wrong username or password.' });
   }
 
-  failures.delete(req.ip);
+  failures.clear(req.ip);
   const expires = String(Date.now() + SESSION_MS);
   res.cookie(COOKIE, `${expires}.${sign(expires)}`, {
     ...cookieOptions,

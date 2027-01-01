@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Dashboard from './Dashboard.jsx';
 import Login from './Login.jsx';
 
@@ -19,7 +19,9 @@ export default function App() {
     fetchSignedIn().then(setSignedIn);
   }, []);
 
+  const onSignedOut = useCallback(() => setSignedIn(false), []);
+
   if (signedIn === null) return <main>Loading…</main>;
   if (!signedIn) return <Login onSignedIn={() => setSignedIn(true)} />;
-  return <Dashboard onSignedOut={() => setSignedIn(false)} />;
+  return <Dashboard onSignedOut={onSignedOut} />;
 }

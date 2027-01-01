@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { databaseUrl, dbConfig } from './config.js';
 
@@ -19,6 +20,44 @@ export async function checkDatabase() {
             now() AS time`,
   );
   return rows[0];
+}
+
+/** Runs the work in one transaction: either all of it is saved or none. */
+export async function transaction(work) {
+  const client = await pool.connect();
+  let broken;
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK').catch((rollbackErr) => {
+      broken = rollbackErr;
+    });
+    throw err;
+  } finally {
+    client.release(broken);
+  }
+}
+
+const sqlFile = (name) =>
+  readFile(new URL(`../../database/${name}`, import.meta.url), 'utf8');
+
+let prepared;
+
+/** Creates the tables and products once per start. Tries again after a failure. */
+export function prepareDatabase() {
+  prepared ??= transaction(async (client) => {
+    // Two backends starting together would otherwise create the same table twice.
+    await client.query('SELECT pg_advisory_xact_lock(7201)');
+    await client.query(await sqlFile('schema.sql'));
+    await client.query(await sqlFile('products.sql'));
+  }).catch((err) => {
+    prepared = undefined;
+    throw err;
+  });
+  return prepared;
 }
 
 /** Turns the common connection failures into something you can act on. */
