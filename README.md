@@ -7,16 +7,17 @@
 | `backend/`  | API (Node.js, Express)              |
 | `database/` | PostgreSQL files, still empty       |
 
-There are no business features yet. Both interfaces only show whether they can
-reach the backend and the database.
+There are no business features yet. The user interface shows whether it can reach
+the backend and the database. The admin interface has a login, then shows which
+pages are working.
 
 ## Run it with Docker Compose
 
 Everything runs in containers, so it works the same on every computer. You only
 need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-1. Copy `.env.example` to `.env` and choose a database password in it. Git
-   ignores this file; never commit it.
+1. Copy `.env.example` to `.env` and choose a database password and an admin
+   password in it. Git ignores this file; never commit it.
 2. Start everything: `docker compose up --build --watch`
 3. Open the user interface at http://localhost:5173 and the admin interface at
    http://localhost:5174.
@@ -38,15 +39,16 @@ You need Node.js 20.19+ or 22.12+ and a running PostgreSQL server.
 
 1. Install the packages: `npm install`
 2. Copy `backend/.env.example` to `backend/.env` and write your PostgreSQL
-   password in it. Git ignores this file; never commit it.
+   password and a new admin password in it. Git ignores this file; never commit it.
 3. Create the empty database (once): `npm run db:create`
 4. Start the backend and both interfaces together: `npm run dev`
 5. Open the user interface at http://localhost:5173 and the admin interface at
-   http://localhost:5174. Every row should say **Connected**.
+   http://localhost:5174. Every row should say **Connected** or
+   **Working**.
 
-The admin interface has no login yet.
+Log in to the admin interface with the user `admin` and your `ADMIN_PASSWORD`.
 
-If a row says **Not connected**, the text under it says what to fix. Restart
+If a row says **Not connected** or **Not working**, the text under it says what to fix. Restart
 `npm run dev` after changing `backend/.env`.
 
 ## Put it live for free (Render and Neon)
@@ -59,8 +61,8 @@ interfaces on one address: the user interface at `/` and the admin interface at
 Render asks for two values. Type them there and never commit them:
 
 - `DATABASE_URL`: the connection string from Neon.
-- `ADMIN_PASSWORD`: a new long password. `/admin/` asks for the user `admin` and
-  this password, until the admin interface has its own login.
+- `ADMIN_PASSWORD`: a new long password. The admin login asks for the user
+  `admin` and this password. Changing it logs everyone out.
 
 The free site sleeps after 15 minutes without visitors, and the next visit then
 takes about a minute. Before real customers use it, move to a paid plan.
