@@ -1,0 +1,74 @@
+name: order-management-system
+
+# Every port is opened on this computer only (127.0.0.1).
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: order_management
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set a password in it}
+    ports:
+      # 5433, so it doesn't clash with a PostgreSQL installed on the computer.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "order_management"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: .
+    command: npm run dev -w backend
+    init: true
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4000
+      PGHOST: database
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: order_management
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      database:
+        condition: service_healthy
+    develop:
+      watch:
+        - { action: sync, path: ./backend, target: /app/backend, ignore: [node_modules/] }
+        - { action: rebuild, path: package-lock.json }
+
+  frontend:
+    build: .
+    command: npm run dev -w frontend -- --host 0.0.0.0
+    init: true
+    environment:
+      BACKEND_URL: http://backend:4000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    develop:
+      watch:
+        - { action: sync, path: ./frontend, target: /app/frontend, ignore: [node_modules/] }
+        - { action: rebuild, path: package-lock.json }
+
+  admin:
+    build: .
+    command: npm run dev -w admin -- --host 0.0.0.0
+    init: true
+    environment:
+      BACKEND_URL: http://backend:4000
+    ports:
+      - "127.0.0.1:5174:5174"
+    depends_on:
+      - backend
+    develop:
+      watch:
+        - { action: sync, path: ./admin, target: /app/admin, ignore: [node_modules/] }
+        - { action: rebuild, path: package-lock.json }
+
+volumes:
+  database-data:

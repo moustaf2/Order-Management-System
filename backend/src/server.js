@@ -1,5 +1,5 @@
 import express from 'express';
-import { port } from './config.js';
+import { host, port } from './config.js';
 import { checkDatabase, describeDbError } from './db.js';
 
 const app = express();
@@ -17,8 +17,7 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// Local development only, so the server is not exposed to the network.
-app.listen(port, '127.0.0.1', (err) => {
+app.listen(port, host, (err) => {
   if (err) {
     console.error(`Backend could not start on port ${port}: ${err.message}`);
     process.exit(1);

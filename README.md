@@ -10,7 +10,29 @@
 There are no business features yet. Both interfaces only show whether they can
 reach the backend and the database.
 
-## Run it locally
+## Run it with Docker Compose
+
+Everything runs in containers, so it works the same on every computer. You only
+need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+1. Copy `.env.example` to `.env` and choose a database password in it. Git
+   ignores this file; never commit it.
+2. Start everything: `docker compose up --build --watch`
+3. Open the user interface at http://localhost:5173 and the admin interface at
+   http://localhost:5174.
+
+With `--watch`, your code changes reach the running containers right away.
+
+- Stop: press Ctrl+C, then `docker compose down`. The data is kept.
+- Delete the database and its data: `docker compose down --volumes`
+- Connect a database tool: host `localhost`, port `5433`, user `postgres`,
+  database `order_management`.
+- The password is set when the database is first created. Changing `.env` later
+  doesn't change it.
+- The data lives on each computer. Git moves the code, not the data.
+- Stop `npm run dev` first, because both ways use the same ports.
+
+## Run it without Docker
 
 You need Node.js 20.19+ or 22.12+ and a running PostgreSQL server.
 
