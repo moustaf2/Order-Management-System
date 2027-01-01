@@ -49,27 +49,18 @@ The admin interface has no login yet.
 If a row says **Not connected**, the text under it says what to fix. Restart
 `npm run dev` after changing `backend/.env`.
 
-## Put it live on a Hostinger VPS
+## Put it live for free (Render and Neon)
 
-`docker-compose.production.yml` runs the built project on one address with HTTPS:
-the user interface at `/`, the admin interface at `/admin/` and the API at
-`/api/`. The database can't be reached from outside. `/admin/` asks for the user
-`admin` and a password, until the admin interface has its own login.
+[Render](https://render.com/docs/free) runs the backend, which also serves both
+interfaces on one address: the user interface at `/` and the admin interface at
+`/admin/`. [Neon](https://neon.com/pricing) holds the PostgreSQL database.
+`render.yaml` describes the setup, and every push to `main` updates the site.
 
-Hostinger supports PostgreSQL on VPS plans only. Use a VPS with the Docker
-template. In the repository's Settings > Secrets and variables > Actions, add:
+Render asks for two values. Type them there and never commit them:
 
-| Kind     | Name                | Value                                        |
-| -------- | ------------------- | -------------------------------------------- |
-| Secret   | `HOSTINGER_API_KEY` | From hPanel, in the API settings             |
-| Secret   | `POSTGRES_PASSWORD` | A new long password, letters and digits only |
-| Secret   | `ADMIN_PASSWORD`    | A new long password, letters and digits only |
-| Variable | `SITE_ADDRESS`      | The domain, such as `srv123456.hstgr.cloud`  |
-| Variable | `HOSTINGER_VM_ID`   | The number in that name, such as `123456`    |
+- `DATABASE_URL`: the connection string from Neon.
+- `ADMIN_PASSWORD`: a new long password. `/admin/` asks for the user `admin` and
+  this password, until the admin interface has its own login.
 
-Every push to `main` builds the images, publishes them to the GitHub Container
-Registry and updates the live site. Add `HOSTINGER_VM_ID` last: until it exists,
-the images are built but nothing is deployed.
-
-Hostinger has to be able to download the compose file and the images, so the
-repository and both image packages must be public.
+The free site sleeps after 15 minutes without visitors, and the next visit then
+takes about a minute. Before real customers use it, move to a paid plan.

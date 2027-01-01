@@ -1,7 +1,11 @@
 import pg from 'pg';
-import { dbConfig } from './config.js';
+import { databaseUrl, dbConfig } from './config.js';
 
-export const pool = new pg.Pool(dbConfig);
+export const pool = new pg.Pool(
+  databaseUrl
+    ? { connectionString: databaseUrl, connectionTimeoutMillis: 10000 }
+    : dbConfig,
+);
 
 // Without this listener, PostgreSQL restarting would crash the backend.
 pool.on('error', (err) => {
@@ -19,6 +23,7 @@ export async function checkDatabase() {
 
 /** Turns the common connection failures into something you can act on. */
 export function describeDbError(err) {
+  if (databaseUrl) return err.message || err.code || 'Unknown database error';
   const { host, port, user, password, database } = dbConfig;
   switch (err.code) {
     case 'ECONNREFUSED':
