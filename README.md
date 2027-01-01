@@ -5,11 +5,15 @@
 | `frontend/` | Customer interface (React, Vite)    |
 | `admin/`    | Admin interface (React, Vite)       |
 | `backend/`  | API (Node.js, Express)              |
-| `database/` | PostgreSQL files, still empty       |
+| `database/` | PostgreSQL tables and the products  |
 
-There are no business features yet. The user interface shows whether it can reach
-the backend and the database. The admin interface has a login, then shows which
-pages are working.
+The user interface is a store for laptops and phones. Customers create an
+account, love products, fill a cart and place orders. There is no payment or
+delivery address yet. The admin interface has a login, then shows every order,
+grouped by customer, and which pages are working.
+
+The backend creates the tables by itself. To change the products or their
+prices, edit `database/products.sql` and restart the backend.
 
 ## Run it with Docker Compose
 
@@ -43,12 +47,12 @@ You need Node.js 20.19+ or 22.12+ and a running PostgreSQL server.
 3. Create the empty database (once): `npm run db:create`
 4. Start the backend and both interfaces together: `npm run dev`
 5. Open the user interface at http://localhost:5173 and the admin interface at
-   http://localhost:5174. Every row should say **Connected** or
-   **Working**.
+   http://localhost:5174. After the admin login, every row under "Which pages
+   are working" should say **Working**.
 
 Log in to the admin interface with the user `admin` and your `ADMIN_PASSWORD`.
 
-If a row says **Not connected** or **Not working**, the text under it says what to fix. Restart
+If a row says **Not working**, the text under it says what to fix. Restart
 `npm run dev` after changing `backend/.env`.
 
 ## Put it live for free (Render and Neon)

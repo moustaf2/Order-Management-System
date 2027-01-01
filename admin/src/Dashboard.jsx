@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import Orders from './Orders.jsx';
 
 const BACKEND_DOWN = {
   backend: { ok: false, error: 'The backend did not answer.' },
@@ -83,11 +84,12 @@ export default function Dashboard({ onSignedOut }) {
           Log out
         </button>
       </div>
-      <p className="intro">Which pages are working</p>
       {logoutFailed && (
         <p className="error" role="alert">Could not log out. Try again.</p>
       )}
-      <ul aria-live="polite">
+      <Orders onSignedOut={onSignedOut} />
+      <h2>Which pages are working</h2>
+      <ul className="status" aria-live="polite">
         <StatusRow
           name="User interface"
           tech="React"
