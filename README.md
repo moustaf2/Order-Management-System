@@ -58,6 +58,10 @@ interfaces on one address: the user interface at `/` and the admin interface at
 `/admin/`. [Neon](https://neon.com/pricing) holds the PostgreSQL database.
 `render.yaml` describes the setup, and every push to `main` updates the site.
 
+For that, Render's GitHub app needs access to this repository
+([settings](https://github.com/apps/render/installations/new)). If a push doesn't
+start a deploy, check that first.
+
 Render asks for two values. Type them there and never commit them:
 
 - `DATABASE_URL`: the connection string from Neon.
