@@ -12,6 +12,7 @@ export const host = process.env.HOST || '127.0.0.1';
 export const port = Number(process.env.PORT) || 4000;
 
 export const isProduction = process.env.NODE_ENV === 'production';
+export const adminUsername = 'admin';
 export const adminPassword = process.env.ADMIN_PASSWORD || '';
 
 // Hosted databases give one address that holds all the details.

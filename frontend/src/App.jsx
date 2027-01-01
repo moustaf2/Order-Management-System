@@ -45,7 +45,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>Order Management System</h1>
+      <h1>User Interface Order Management</h1>
       <p className="intro">Connection check</p>
       <ul aria-live="polite">
         <StatusRow

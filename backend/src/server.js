@@ -1,9 +1,14 @@
 import express from 'express';
+import { adminAuth } from './admin-auth.js';
 import { host, isProduction, port } from './config.js';
 import { checkDatabase, describeDbError } from './db.js';
 import { serveInterfaces } from './site.js';
 
 const app = express();
+// Render's proxy passes on the visitor's address.
+if (isProduction) app.set('trust proxy', 1);
+
+app.use('/api/admin', adminAuth);
 
 app.get('/api/health', async (req, res) => {
   try {
