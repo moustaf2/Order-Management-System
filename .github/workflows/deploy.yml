@@ -1,0 +1,52 @@
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        target: [backend, web]
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Build and publish
+        run: |
+          image="ghcr.io/moustaf2/order-management-system-${{ matrix.target }}"
+          docker build -f deploy/Dockerfile --target ${{ matrix.target }} \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t "$image:$GITHUB_SHA" -t "$image:latest" .
+          docker push --all-tags "$image"
+
+  deploy:
+    needs: images
+    # Skipped until the server's ID is added to the repository's variables.
+    if: vars.HOSTINGER_VM_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to v2, because this step receives the passwords.
+      - uses: hostinger/deploy-on-vps@b0868cec74bfa63af6bfa7bdb0dfee2f9bef13ea
+        with:
+          api-key: ${{ secrets.HOSTINGER_API_KEY }}
+          virtual-machine: ${{ vars.HOSTINGER_VM_ID }}
+          project-name: order-management-live
+          docker-compose-path: docker-compose.production.yml
+          environment-variables: |
+            IMAGE_TAG=${{ github.sha }}
+            SITE_ADDRESS=${{ vars.SITE_ADDRESS }}
+            POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+            ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}

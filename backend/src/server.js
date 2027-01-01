@@ -13,7 +13,17 @@ app.get('/api/health', async (req, res) => {
     console.error('Database check failed:', error);
     res
       .status(503)
-      .json({ backend: { ok: true }, database: { ok: false, error } });
+      .json({
+        backend: { ok: true },
+        database: {
+          ok: false,
+          // Setup details are for the log only once the site is public.
+          error:
+            process.env.NODE_ENV === 'production'
+              ? 'The database is not available right now.'
+              : error,
+        },
+      });
   }
 });
 

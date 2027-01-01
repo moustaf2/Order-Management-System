@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 const BACKEND_DOWN = {
-  backend: { ok: false, error: 'No answer. Check the terminal running npm run dev.' },
+  backend: { ok: false, error: 'The backend did not answer.' },
   database: { ok: false, error: 'Unknown until the backend answers.' },
 };
 
@@ -46,7 +46,7 @@ export default function App() {
   return (
     <main>
       <h1>Order Management System</h1>
-      <p className="intro">Local connection check</p>
+      <p className="intro">Connection check</p>
       <ul aria-live="polite">
         <StatusRow
           name="User interface"
