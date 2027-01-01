@@ -48,3 +48,19 @@ The admin interface has no login yet.
 
 If a row says **Not connected**, the text under it says what to fix. Restart
 `npm run dev` after changing `backend/.env`.
+
+## Put it live for free (Render and Neon)
+
+[Render](https://render.com/docs/free) runs the backend, which also serves both
+interfaces on one address: the user interface at `/` and the admin interface at
+`/admin/`. [Neon](https://neon.com/pricing) holds the PostgreSQL database.
+`render.yaml` describes the setup, and every push to `main` updates the site.
+
+Render asks for two values. Type them there and never commit them:
+
+- `DATABASE_URL`: the connection string from Neon.
+- `ADMIN_PASSWORD`: a new long password. `/admin/` asks for the user `admin` and
+  this password, until the admin interface has its own login.
+
+The free site sleeps after 15 minutes without visitors, and the next visit then
+takes about a minute. Before real customers use it, move to a paid plan.

@@ -5,6 +5,7 @@
   "engines": { "node": "^20.19.0 || >=22.12.0" },
   "scripts": {
     "dev": "concurrently -k -n backend,frontend,admin -c green,cyan,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\" \"npm run dev -w admin\"",
+    "start": "npm start -w backend",
     "db:create": "npm run db:create -w backend",
     "build": "npm run build -w frontend && npm run build -w admin"
   },

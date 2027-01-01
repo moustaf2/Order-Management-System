@@ -1,0 +1,24 @@
+# The free live site: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: order-management-system
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    # Not /api/health: it would keep the free database awake all the time.
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # Both are typed in on Render, never in this file.
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
